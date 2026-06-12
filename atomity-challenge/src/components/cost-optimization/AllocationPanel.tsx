@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { formatCurrency } from "@/lib/formatters";
-import type { AllocationLevel, AllocationRow, AllocationView } from "@/types/costAllocation";
+import type { AllocationLevel, AllocationRow, AllocationView, DateRangeKey } from "@/types/costAllocation";
 import { AllocationChart } from "./AllocationChart";
 import { AllocationTable } from "./AllocationTable";
 import styles from "./CostOptimizationSection.module.css";
@@ -14,7 +14,14 @@ type BreadcrumbItem = {
 
 type AllocationPanelProps = {
   breadcrumbs: BreadcrumbItem[];
+  dateRange: DateRangeKey;
+  dateRangeOptions: Array<{
+    ariaLabel: string;
+    key: DateRangeKey;
+    label: string;
+  }>;
   onNavigate: (level: AllocationLevel) => void;
+  onDateRangeChange: (range: DateRangeKey) => void;
   onRowSelect: (row: AllocationRow) => void;
   projectedSavings: number;
   view: AllocationView;
@@ -22,7 +29,10 @@ type AllocationPanelProps = {
 
 export function AllocationPanel({
   breadcrumbs,
+  dateRange,
+  dateRangeOptions,
   onNavigate,
+  onDateRangeChange,
   onRowSelect,
   projectedSavings,
   view,
@@ -53,7 +63,21 @@ export function AllocationPanel({
         initial={reducedMotion ? false : { opacity: 0, y: 34, scale: 0.98 }}
       >
         <div className={styles.toolbar}>
-          <div className={styles.pill}>Last 30 Days</div>
+          <div aria-label="Date range" className={styles.dateRangeGroup} role="group">
+            {dateRangeOptions.map((option) => (
+              <button
+                aria-label={option.ariaLabel}
+                aria-pressed={dateRange === option.key}
+                className={styles.dateRangeButton}
+                key={option.key}
+                onClick={() => onDateRangeChange(option.key)}
+                title={option.ariaLabel}
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
           <nav aria-label="Allocation hierarchy" className={styles.breadcrumbs}>
             {breadcrumbs.map((item, index) => {
               const isLast = index === breadcrumbs.length - 1;

@@ -21,9 +21,9 @@ hierarchy: product categories, individual products, and product metrics.
 
 ## Animation Approach
 
-- Framer Motion powers the entrance, chart, metric, and number-counting animations.
+- Framer Motion powers the entrance, chart, drilldown, and number-counting animations.
 - The allocation panel animates after the API-backed data is ready.
-- Chart bars and metric cards use staggered, eased motion so the data resolves in a clear order.
+- Chart bars use staggered, eased motion so the hierarchy resolves in a clear order.
 - `prefers-reduced-motion` is respected through `MotionConfig` and global CSS that reduces animation and
   transition duration.
 
@@ -47,6 +47,7 @@ hierarchy: product categories, individual products, and product metrics.
 - Clicking a category column drills into individual products in that category.
 - Clicking a product column drills into metric-level cost components: price maps to CPU, weight maps
   to RAM, and stock maps to Storage.
+- The 7D, 30D, and 90D range control rescales the visible summary, chart, and table values.
 - Loading, error, and success states are rendered explicitly.
 - Query defaults cache data for fast revisits and avoid redundant refetching on window focus.
 

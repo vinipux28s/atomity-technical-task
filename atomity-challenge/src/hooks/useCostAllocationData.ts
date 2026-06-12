@@ -10,17 +10,11 @@ import type {
   DummyJsonProductsResponse,
   ResourceBreakdown,
   ResourceKey,
-  ResourceMetric,
 } from "@/types/costAllocation";
 
 const COST_SOURCE_URL =
   "https://dummyjson.com/products?limit=100&select=id,title,category,price,stock,weight,discountPercentage,rating,brand";
 const RESOURCE_ORDER: ResourceKey[] = ["cpu", "ram", "storage"];
-const RESOURCE_LABELS: Record<ResourceKey, string> = {
-  cpu: "CPU",
-  ram: "RAM",
-  storage: "Storage",
-};
 const MAX_VISIBLE_CATEGORIES = 5;
 const MAX_VISIBLE_PRODUCTS = 6;
 
@@ -174,25 +168,7 @@ function groupByCategory(products: DummyJsonProduct[]) {
   }, {});
 }
 
-export function buildMetrics(rows: AllocationRow[]): ResourceMetric[] {
-  const totalSpend = rows.reduce((sum, row) => sum + row.total, 0);
-
-  return RESOURCE_ORDER.map((key, index) => {
-    const value = rows.reduce((sum, row) => sum + row.breakdown[key], 0);
-    const share = totalSpend > 0 ? Math.round((value / totalSpend) * 100) : 0;
-    const previousShare = Math.max(share - (index + 1) * 4, 1);
-
-    return {
-      key,
-      label: RESOURCE_LABELS[key],
-      value,
-      share,
-      changePercent: Math.max(share - previousShare, 0),
-    };
-  });
-}
-
-function buildSummary(rows: AllocationRow[]): AllocationSummary {
+export function buildSummary(rows: AllocationRow[]): AllocationSummary {
   const totalSpend = rows.reduce((sum, row) => sum + row.total, 0);
   const averageEfficiency =
     rows.length > 0
@@ -260,7 +236,6 @@ function transformProducts(response: DummyJsonProductsResponse): CostAllocationD
     },
     productViews,
     metricViews,
-    metrics: buildMetrics(categoryRows),
     summary: buildSummary(categoryRows),
     lastUpdated: new Date().toISOString(),
   };

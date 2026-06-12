@@ -2,21 +2,39 @@
 
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { buildMetrics, useCostAllocationData } from "@/hooks/useCostAllocationData";
+import { buildSummary, useCostAllocationData } from "@/hooks/useCostAllocationData";
 import { formatCurrency, formatNumber, formatPercent } from "@/lib/formatters";
-import type { AllocationLevel, AllocationRow } from "@/types/costAllocation";
+import type {
+  AllocationLevel,
+  AllocationRow,
+  AllocationView,
+  DateRangeKey,
+  ResourceBreakdown,
+} from "@/types/costAllocation";
 import { AllocationPanel } from "./AllocationPanel";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { AsyncState } from "./AsyncState";
-import { MetricTiles } from "./MetricTiles";
 import styles from "./CostOptimizationSection.module.css";
+
+const DATE_RANGE_OPTIONS: Array<{
+  ariaLabel: string;
+  key: DateRangeKey;
+  label: string;
+  multiplier: number;
+}> = [
+  { ariaLabel: "Show last 7 days", key: "7d", label: "7D", multiplier: 7 / 30 },
+  { ariaLabel: "Show last 30 days", key: "30d", label: "30D", multiplier: 1 },
+  { ariaLabel: "Show last 90 days", key: "90d", label: "90D", multiplier: 3 },
+];
 
 export function CostOptimizationSection() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [dateRange, setDateRange] = useState<DateRangeKey>("30d");
   const reducedMotion = useReducedMotion();
   const { data, error, isError, isLoading, retry } = useCostAllocationData();
-  const summary = data?.summary;
+  const selectedRange =
+    DATE_RANGE_OPTIONS.find((option) => option.key === dateRange) ?? DATE_RANGE_OPTIONS[1];
   const activeView = useMemo(() => {
     if (!data) {
       return null;
@@ -32,6 +50,19 @@ export function CostOptimizationSection() {
 
     return data.rootView;
   }, [data, selectedCategoryId, selectedProductId]);
+  const displayedView = useMemo(
+    () => (activeView ? scaleAllocationView(activeView, selectedRange.multiplier) : null),
+    [activeView, selectedRange.multiplier],
+  );
+  const summary = useMemo(
+    () =>
+      data ? buildSummary(scaleAllocationView(data.rootView, selectedRange.multiplier).rows) : undefined,
+    [data, selectedRange.multiplier],
+  );
+  const activeSummary = useMemo(
+    () => (displayedView ? buildSummary(displayedView.rows) : null),
+    [displayedView],
+  );
   const breadcrumbs = useMemo(() => {
     if (!data || !activeView) {
       return [];
@@ -57,10 +88,6 @@ export function CostOptimizationSection() {
 
     return items;
   }, [activeView, data, selectedCategoryId, selectedProductId]);
-  const activeMetrics = useMemo(
-    () => (activeView ? buildMetrics(activeView.rows) : data?.metrics ?? []),
-    [activeView, data?.metrics],
-  );
 
   function handleRowSelect(row: AllocationRow) {
     if (row.level === "category" && row.nextLevelId) {
@@ -145,22 +172,47 @@ export function CostOptimizationSection() {
               type="error"
             />
           ) : null}
-          {data && activeView ? (
+          {data && displayedView ? (
             <div className={styles.dashboard}>
               <AllocationPanel
                 breadcrumbs={breadcrumbs}
+                dateRange={dateRange}
+                dateRangeOptions={DATE_RANGE_OPTIONS}
                 onNavigate={handleNavigate}
+                onDateRangeChange={setDateRange}
                 onRowSelect={handleRowSelect}
-                projectedSavings={data.summary.projectedSavings}
-                view={activeView}
+                projectedSavings={activeSummary?.projectedSavings ?? 0}
+                view={displayedView}
               />
-              <MetricTiles metrics={activeMetrics} />
             </div>
           ) : null}
         </div>
       </section>
     </MotionConfig>
   );
+}
+
+function scaleAllocationView(view: AllocationView, multiplier: number): AllocationView {
+  return {
+    ...view,
+    rows: view.rows.map((row) => ({
+      ...row,
+      breakdown: scaleBreakdown(row.breakdown, multiplier),
+      total: scaleCost(row.total, multiplier),
+    })),
+  };
+}
+
+function scaleBreakdown(breakdown: ResourceBreakdown, multiplier: number): ResourceBreakdown {
+  return {
+    cpu: scaleCost(breakdown.cpu, multiplier),
+    ram: scaleCost(breakdown.ram, multiplier),
+    storage: scaleCost(breakdown.storage, multiplier),
+  };
+}
+
+function scaleCost(value: number, multiplier: number) {
+  return Math.max(0, Math.round(value * multiplier));
 }
 
 type SummaryCardProps = {

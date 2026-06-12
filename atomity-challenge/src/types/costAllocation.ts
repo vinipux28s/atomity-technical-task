@@ -2,6 +2,8 @@ export type ResourceKey = "cpu" | "ram" | "storage";
 
 export type AllocationLevel = "category" | "product" | "metric";
 
+export type DateRangeKey = "7d" | "30d" | "90d";
+
 export type ResourceBreakdown = Record<ResourceKey, number>;
 
 export type AllocationRow = {
@@ -24,14 +26,6 @@ export type AllocationView = {
   rows: AllocationRow[];
 };
 
-export type ResourceMetric = {
-  key: ResourceKey;
-  label: string;
-  value: number;
-  share: number;
-  changePercent: number;
-};
-
 export type AllocationSummary = {
   totalSpend: number;
   projectedSavings: number;
@@ -43,7 +37,6 @@ export type CostAllocationData = {
   rootView: AllocationView;
   productViews: Record<string, AllocationView>;
   metricViews: Record<string, AllocationView>;
-  metrics: ResourceMetric[];
   summary: AllocationSummary;
   lastUpdated: string;
 };

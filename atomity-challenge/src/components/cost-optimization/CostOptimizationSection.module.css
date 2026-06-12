@@ -120,10 +120,6 @@
 }
 
 .dashboard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(9.5rem, 11rem);
-  gap: 1rem;
-  align-items: start;
   min-inline-size: 0;
 }
 
@@ -138,45 +134,64 @@
 }
 
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.65rem;
   align-items: center;
-  justify-content: space-between;
 }
 
-.pill,
-.viewTabs {
-  min-block-size: 2.6rem;
+.dateRangeGroup {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(2.35rem, 1fr));
   border: 1px solid var(--color-border-muted);
   border-radius: var(--radius-sm);
   background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
+  overflow: hidden;
 }
 
-.pill {
-  display: inline-grid;
-  place-items: center;
-  padding-inline: 0.95rem;
-  font-size: 0.88rem;
-  font-weight: 720;
+.dateRangeGroup:has(.dateRangeButton[aria-pressed="true"]) {
+  border-color: color-mix(in srgb, var(--color-border-strong) 72%, var(--color-border-muted));
+}
+
+.dateRangeButton {
+  min-block-size: 2.1rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 790;
+  padding-inline: 0.62rem;
+}
+
+.dateRangeButton + .dateRangeButton {
+  border-inline-start: 1px solid color-mix(in srgb, var(--color-border-muted) 74%, transparent);
+}
+
+.dateRangeButton[aria-pressed="true"] {
+  background: var(--color-accent-primary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-control);
 }
 
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.42rem;
+  gap: 0.32rem;
   align-items: center;
   justify-content: flex-end;
+  min-inline-size: 0;
   color: var(--color-text-secondary);
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 720;
 }
 
 .breadcrumbItem {
   display: inline-flex;
-  gap: 0.42rem;
+  gap: 0.32rem;
   align-items: center;
+  min-inline-size: 0;
 }
 
 .breadcrumbButton {
@@ -184,8 +199,12 @@
   border-radius: var(--radius-sm);
   background: var(--color-bg-secondary);
   cursor: pointer;
-  padding-block: 0.55rem;
-  padding-inline: 0.7rem;
+  max-inline-size: min(18rem, 38cqi);
+  overflow: hidden;
+  padding-block: 0.42rem;
+  padding-inline: 0.58rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .breadcrumbCurrent {
@@ -193,55 +212,20 @@
   border-radius: var(--radius-sm);
   background: var(--color-accent-primary);
   color: var(--color-text-primary);
-  padding-block: 0.55rem;
-  padding-inline: 0.7rem;
-}
-
-.viewTabs {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(6.5rem, 1fr));
   overflow: hidden;
+  max-inline-size: min(18rem, 38cqi);
+  padding-block: 0.42rem;
+  padding-inline: 0.58rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.viewTabs::before {
-  position: absolute;
-  inset-block: 0.25rem;
-  inset-inline-start: 0.25rem;
-  inline-size: calc(50% - 0.25rem);
-  border-radius: calc(var(--radius-sm) - 0.18rem);
-  background: var(--color-accent-primary);
-  box-shadow: var(--shadow-control);
-  content: "";
-  transition: transform 240ms ease;
-}
-
-.viewTabs:has(button:nth-of-type(2)[aria-selected="true"])::before {
-  transform: translateX(100%);
-}
-
-.tabButton {
-  position: relative;
-  z-index: 1;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font-size: 0.88rem;
-  font-weight: 760;
-  overflow-wrap: anywhere;
-  padding-inline: 0.9rem;
-}
-
-.tabButton:focus-visible,
+.dateRangeButton:focus-visible,
 .retryButton:focus-visible,
 .breadcrumbButton:focus-visible,
 .bar:focus-visible {
   outline: 3px solid var(--color-border-strong);
   outline-offset: 3px;
-}
-
-.tabButton[aria-selected="true"] {
-  color: var(--color-text-primary);
 }
 
 .chartWrap {
@@ -277,10 +261,10 @@
 .chart {
   --chart-height: clamp(12rem, 25vw, 18rem);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.8rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
   gap: clamp(0.6rem, 1.8vw, 1rem);
-  align-items: end;
-  min-block-size: calc(var(--chart-height) + 4rem);
+  align-items: start;
+  min-block-size: calc(var(--chart-height) + 4.85rem);
   border-block: 1px solid var(--color-border-muted);
   padding-block: 1rem 0.85rem;
   background-image: repeating-linear-gradient(
@@ -294,8 +278,9 @@
 
 .barColumn {
   display: grid;
-  grid-template-rows: var(--chart-height) auto auto;
-  gap: 0.45rem;
+  grid-template-rows: var(--chart-height) 1.1rem 2.55rem;
+  gap: 0.4rem;
+  align-items: start;
   justify-items: center;
   min-inline-size: 0;
 }
@@ -343,13 +328,20 @@
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.8rem;
   font-weight: 760;
+  line-height: 1.2;
+  min-block-size: 1.1rem;
 }
 
 .barLabel {
   max-inline-size: 100%;
   color: var(--color-text-primary);
-  font-size: 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-size: 0.86rem;
   font-weight: 780;
+  line-height: 1.18;
+  min-block-size: 2.45rem;
   overflow-wrap: anywhere;
   text-align: center;
 }
@@ -358,15 +350,20 @@
   inline-size: 100%;
   border-collapse: collapse;
   color: var(--color-text-primary);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
+  table-layout: fixed;
 }
 
 .dataTable th {
   color: var(--color-text-primary);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 780;
-  padding-block: 0.6rem;
+  padding-block: 0.45rem;
   text-align: end;
+}
+
+.dataTable th:first-child {
+  inline-size: 30%;
 }
 
 .dataTable th:first-child,
@@ -378,7 +375,8 @@
   border-block-start: 1px solid color-mix(in srgb, var(--color-border-muted) 70%, transparent);
   color: var(--color-text-secondary);
   font-family: var(--font-geist-mono), monospace;
-  padding-block: 0.78rem;
+  padding-block: 0.52rem;
+  padding-inline: 0.2rem;
   text-align: end;
 }
 
@@ -389,15 +387,16 @@
 
 .rowTitle {
   display: grid;
-  gap: 0.14rem;
+  gap: 0.08rem;
   color: var(--color-text-primary);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-weight: 790;
+  line-height: 1.2;
 }
 
 .rowDetail {
   color: var(--color-text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 520;
 }
 
@@ -408,14 +407,14 @@
 
 .mobileCards {
   display: none;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .mobileRow {
   border: 1px solid var(--color-border-muted);
   border-radius: var(--radius-sm);
   background: var(--color-bg-secondary);
-  padding: 0.85rem;
+  padding: 0.62rem;
 }
 
 .mobileRowHeader {
@@ -423,88 +422,16 @@
   gap: 0.75rem;
   align-items: start;
   justify-content: space-between;
-  margin-block-end: 0.7rem;
+  margin-block-end: 0.48rem;
 }
 
 .mobileBreakdown {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
+  gap: 0.35rem 0.55rem;
   color: var(--color-text-secondary);
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.78rem;
-}
-
-.metricsGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.dashboard .metricsGrid {
-  position: sticky;
-  inset-block-start: clamp(1rem, 3vw, 2rem);
-  grid-template-columns: 1fr;
-}
-
-.metricCard {
-  border: 1px solid var(--color-border-muted);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-bg-secondary) 86%, transparent);
-  display: grid;
-  gap: 0.55rem;
-  min-inline-size: 0;
-  padding: 0.78rem;
-}
-
-.metricIcon {
-  inline-size: 2.45rem;
-  block-size: 2.45rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-soft);
-  color: var(--color-text-primary);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.82rem;
-  font-weight: 820;
-}
-
-.metricLabel {
-  color: var(--color-text-primary);
-  font-size: 0.9rem;
-  font-weight: 780;
-}
-
-.metricValue {
-  color: var(--color-text-primary);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: clamp(1rem, 2vw, 1.18rem);
-  font-weight: 780;
-}
-
-.metricMeta {
-  display: flex;
-  gap: 0.35rem;
-  align-items: center;
-  flex-wrap: wrap;
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-}
-
-.meterTrack {
-  overflow: hidden;
-  inline-size: 100%;
-  block-size: 0.42rem;
-  border-radius: 999px;
-  background: var(--color-bg-muted);
-}
-
-.meterFill {
-  block-size: 100%;
-  border-radius: inherit;
-  background: var(--color-accent-primary);
+  font-size: 0.72rem;
 }
 
 .asyncPanel {
@@ -585,14 +512,17 @@
   }
 }
 
-@container (max-width: 39rem) {
+@container (max-width: 30rem) {
   .toolbar {
-    align-items: stretch;
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
-  .viewTabs {
-    inline-size: 100%;
+  .dateRangeGroup {
+    inline-size: fit-content;
+  }
+
+  .breadcrumbs {
+    justify-content: flex-start;
   }
 
   .dataTable {
@@ -616,24 +546,10 @@
   .title {
     max-inline-size: 14ch;
   }
-
-  .metricsGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .dashboard {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard .metricsGrid {
-    position: static;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 42rem) {
-  .summaryGrid,
-  .metricsGrid {
+  .summaryGrid {
     grid-template-columns: 1fr;
   }
 
