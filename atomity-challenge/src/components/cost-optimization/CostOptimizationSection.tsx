@@ -77,7 +77,7 @@ export function CostOptimizationSection() {
             />
           ) : null}
           {data ? (
-            <div className="grid gap-4">
+            <div className={styles.dashboard}>
               <AllocationPanel
                 activeScope={activeScope}
                 projectedSavings={data.summary.projectedSavings}

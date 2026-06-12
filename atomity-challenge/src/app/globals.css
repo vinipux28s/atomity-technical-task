@@ -23,7 +23,7 @@
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
   --space-page: clamp(1rem, 4vw, 4rem);
-  --max-content: 76rem;
+  --max-content: 86rem;
 }
 
 @media (prefers-color-scheme: dark) {

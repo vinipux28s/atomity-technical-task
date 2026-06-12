@@ -31,8 +31,10 @@ export function AllocationChart({ projectedSavings, view }: AllocationChartProps
       </div>
       <motion.div
         aria-label={chartLabel}
+        animate="visible"
         className={styles.chart}
         initial={reducedMotion ? false : "hidden"}
+        key={view.scope}
         role="img"
         variants={{
           hidden: {},
@@ -42,8 +44,6 @@ export function AllocationChart({ projectedSavings, view }: AllocationChartProps
             },
           },
         }}
-        viewport={{ amount: 0.35, once: true }}
-        whileInView="visible"
       >
         {view.rows.map((row) => {
           const barSize = Math.max((row.total / maxTotal) * 100, 8);
