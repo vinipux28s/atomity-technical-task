@@ -1,0 +1,115 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import { formatCurrency } from "@/lib/formatters";
+import type { AllocationLevel, AllocationRow, AllocationView, DateRangeKey } from "@/types/costAllocation";
+import { AllocationChart } from "./AllocationChart";
+import { AllocationTable } from "./AllocationTable";
+import styles from "./CostOptimizationSection.module.css";
+
+type BreadcrumbItem = {
+  label: string;
+  level: AllocationLevel;
+};
+
+type AllocationPanelProps = {
+  breadcrumbs: BreadcrumbItem[];
+  dateRange: DateRangeKey;
+  dateRangeOptions: Array<{
+    ariaLabel: string;
+    key: DateRangeKey;
+    label: string;
+  }>;
+  onNavigate: (level: AllocationLevel) => void;
+  onDateRangeChange: (range: DateRangeKey) => void;
+  onRowSelect: (row: AllocationRow) => void;
+  projectedSavings: number;
+  view: AllocationView;
+};
+
+export function AllocationPanel({
+  breadcrumbs,
+  dateRange,
+  dateRangeOptions,
+  onNavigate,
+  onDateRangeChange,
+  onRowSelect,
+  projectedSavings,
+  view,
+}: AllocationPanelProps) {
+  const reducedMotion = useReducedMotion();
+  const activeTotal = view.rows.reduce((sum, row) => sum + row.total, 0);
+  const nextHint =
+    view.level === "category"
+      ? "Select a category column to inspect its products."
+      : view.level === "product"
+        ? "Select a product column to inspect mapped product metrics."
+        : "Metric mapping is the lowest hierarchy level.";
+
+  return (
+    <div className={styles.panelShell}>
+      <motion.div
+        animate={
+          reducedMotion
+            ? undefined
+            : {
+                opacity: 1,
+                scale: 1,
+                transition: { duration: 0.68, ease: [0.22, 1, 0.36, 1] },
+                y: 0,
+              }
+        }
+        className={styles.panel}
+        initial={reducedMotion ? false : { opacity: 0, y: 34, scale: 0.98 }}
+      >
+        <div className={styles.toolbar}>
+          <div aria-label="Date range" className={styles.dateRangeGroup} role="group">
+            {dateRangeOptions.map((option) => (
+              <button
+                aria-label={option.ariaLabel}
+                aria-pressed={dateRange === option.key}
+                className={styles.dateRangeButton}
+                key={option.key}
+                onClick={() => onDateRangeChange(option.key)}
+                title={option.ariaLabel}
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <nav aria-label="Allocation hierarchy" className={styles.breadcrumbs}>
+            {breadcrumbs.map((item, index) => {
+              const isLast = index === breadcrumbs.length - 1;
+
+              return (
+                <span className={styles.breadcrumbItem} key={`${item.level}-${item.label}`}>
+                  {index > 0 ? <span aria-hidden="true">/</span> : null}
+                  {isLast ? (
+                    <span aria-current="page" className={styles.breadcrumbCurrent}>
+                      {item.label}
+                    </span>
+                  ) : (
+                    <button
+                      className={styles.breadcrumbButton}
+                      onClick={() => onNavigate(item.level)}
+                      type="button"
+                    >
+                      {item.label}
+                    </button>
+                  )}
+                </span>
+              );
+            })}
+          </nav>
+        </div>
+        <AllocationChart onRowSelect={onRowSelect} projectedSavings={projectedSavings} view={view} />
+        <AllocationTable view={view} />
+        <p className={styles.drillLabel} aria-live="polite">
+          Showing {view.rows.length} {view.label.toLowerCase()} with {formatCurrency(activeTotal)} total
+          cost. {nextHint}
+        </p>
+      </motion.div>
+    </div>
+  );
+}

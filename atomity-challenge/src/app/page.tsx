@@ -1,7 +1,9 @@
-import Image from "next/image";
+import { CostOptimizationSection } from "@/components/cost-optimization/CostOptimizationSection";
 
 export default function Home() {
   return (
-    <h1>Atomity Cost Optimization Dashboard</h1>
+    <main>
+      <CostOptimizationSection />
+    </main>
   );
 }
