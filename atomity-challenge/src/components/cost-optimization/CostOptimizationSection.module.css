@@ -175,6 +175,11 @@
   box-shadow: var(--shadow-control);
 }
 
+.dateRangeButton:hover {
+  background: color-mix(in srgb, var(--color-accent-primary) 16%, var(--color-bg-secondary));
+  color: var(--color-text-primary);
+}
+
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;
@@ -205,6 +210,11 @@
   padding-inline: 0.58rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.breadcrumbButton:hover {
+  background: color-mix(in srgb, var(--color-accent-primary) 10%, var(--color-bg-secondary));
+  border-color: color-mix(in srgb, var(--color-accent-primary) 32%, var(--color-border-muted));
 }
 
 .breadcrumbCurrent {
@@ -293,6 +303,14 @@
   block-size: var(--chart-height);
 }
 
+.barMeter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 .bar {
   position: relative;
   border: 0;
@@ -307,10 +325,22 @@
   box-shadow: 0 1rem 1.6rem color-mix(in srgb, var(--color-accent-strong) 18%, transparent);
   cursor: pointer;
   transform-origin: bottom;
+  transition:
+    opacity 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
 }
 
 .bar:disabled {
   cursor: default;
+}
+
+.bar:not(:disabled):hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-accent-primary) 90%, black),
+    color-mix(in srgb, var(--color-accent-strong) 92%, black)
+  );
 }
 
 .bar::after {
@@ -344,6 +374,15 @@
   min-block-size: 2.45rem;
   overflow-wrap: anywhere;
   text-align: center;
+}
+
+.panel:has(.dataRow[data-highlighted="true"]) .bar {
+  opacity: 0.34;
+}
+
+.panel:has(.dataRow[data-highlighted="true"]) .bar[data-highlighted="true"] {
+  opacity: 1;
+  box-shadow: 0 1.2rem 1.9rem color-mix(in srgb, var(--color-accent-strong) 28%, transparent);
 }
 
 .dataTable {
@@ -383,6 +422,37 @@
 .dataTable tbody tr:first-child td,
 .dataTable tbody tr:first-child .rowTitle {
   color: var(--color-text-primary);
+}
+
+.dataRow {
+  cursor: default;
+  outline: none;
+  transition:
+    opacity 180ms ease,
+    background-color 180ms ease;
+}
+
+.dataRow[data-drillable="true"] {
+  cursor: pointer;
+}
+
+.dataRow[data-drillable="true"]:hover td,
+.dataRow[data-drillable="true"]:focus-visible td,
+.dataRow[data-highlighted="true"] td {
+  background: color-mix(in srgb, var(--color-accent-primary) 7%, transparent);
+}
+
+.dataRow:focus-visible {
+  outline: 3px solid var(--color-border-strong);
+  outline-offset: 3px;
+}
+
+.panel:has(.dataRow[data-highlighted="true"]) .dataRow {
+  opacity: 0.44;
+}
+
+.panel:has(.dataRow[data-highlighted="true"]) .dataRow[data-highlighted="true"] {
+  opacity: 1;
 }
 
 .rowTitle {
@@ -446,7 +516,17 @@
 }
 
 .skeletonToolbar,
+.skeletonHeader,
 .skeletonChart,
+.skeletonCaption,
+.skeletonBadge,
+.skeletonBars,
+.skeletonBarTall,
+.skeletonBarMedium,
+.skeletonBarShort,
+.skeletonLabel,
+.skeletonTable,
+.skeletonTableRow,
 .skeletonLine {
   overflow: hidden;
   border-radius: var(--radius-sm);
@@ -464,8 +544,83 @@
   block-size: 2.6rem;
 }
 
+.skeletonHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: transparent;
+}
+
+.skeletonCaption {
+  inline-size: min(18rem, 58%);
+  block-size: 1rem;
+}
+
+.skeletonBadge {
+  inline-size: 7rem;
+  block-size: 2rem;
+}
+
 .skeletonChart {
-  block-size: 18rem;
+  block-size: 1px;
+}
+
+.skeletonBars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9rem;
+  align-items: end;
+  min-block-size: 18rem;
+  padding-block-end: 0.8rem;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc((18rem / 4) - 1px),
+      color-mix(in srgb, var(--color-border-muted) 74%, transparent) calc(18rem / 4)
+    );
+}
+
+.skeletonBarColumn {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.skeletonBarTall,
+.skeletonBarMedium,
+.skeletonBarShort {
+  inline-size: min(4.9rem, 78%);
+  justify-self: center;
+  border-radius: var(--radius-sm);
+}
+
+.skeletonBarTall {
+  block-size: 84%;
+}
+
+.skeletonBarMedium {
+  block-size: 24%;
+}
+
+.skeletonBarShort {
+  block-size: 16%;
+}
+
+.skeletonLabel {
+  inline-size: 78%;
+  block-size: 2rem;
+  justify-self: center;
+}
+
+.skeletonTable {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.skeletonTableRow {
+  block-size: 2.8rem;
 }
 
 .skeletonLine {
@@ -506,7 +661,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .skeletonToolbar,
+  .skeletonCaption,
+  .skeletonBadge,
   .skeletonChart,
+  .skeletonBars,
+  .skeletonBarTall,
+  .skeletonBarMedium,
+  .skeletonBarShort,
+  .skeletonLabel,
+  .skeletonTableRow,
   .skeletonLine {
     animation: skeletonShift 1.4s ease-in-out infinite;
   }

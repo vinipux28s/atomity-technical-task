@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import { formatCurrency } from "@/lib/formatters";
 import type { AllocationLevel, AllocationRow, AllocationView, DateRangeKey } from "@/types/costAllocation";
 import { AllocationChart } from "./AllocationChart";
@@ -38,6 +39,12 @@ export function AllocationPanel({
   view,
 }: AllocationPanelProps) {
   const reducedMotion = useReducedMotion();
+  const viewScope = `${view.level}-${view.parentId ?? "root"}`;
+  const [highlightState, setHighlightState] = useState<{ rowId: string | null; scope: string }>({
+    rowId: null,
+    scope: viewScope,
+  });
+  const activeRowId = highlightState.scope === viewScope ? highlightState.rowId : null;
   const activeTotal = view.rows.reduce((sum, row) => sum + row.total, 0);
   const nextHint =
     view.level === "category"
@@ -45,6 +52,10 @@ export function AllocationPanel({
       : view.level === "product"
         ? "Select a product column to inspect mapped product metrics."
         : "Metric mapping is the lowest hierarchy level.";
+
+  function handleHighlightChange(rowId: string | null) {
+    setHighlightState({ rowId, scope: viewScope });
+  }
 
   return (
     <div className={styles.panelShell}>
@@ -103,8 +114,19 @@ export function AllocationPanel({
             })}
           </nav>
         </div>
-        <AllocationChart onRowSelect={onRowSelect} projectedSavings={projectedSavings} view={view} />
-        <AllocationTable view={view} />
+        <AllocationChart
+          activeRowId={activeRowId}
+          onHighlightChange={handleHighlightChange}
+          onRowSelect={onRowSelect}
+          projectedSavings={projectedSavings}
+          view={view}
+        />
+        <AllocationTable
+          activeRowId={activeRowId}
+          onHighlightChange={handleHighlightChange}
+          onRowSelect={onRowSelect}
+          view={view}
+        />
         <p className={styles.drillLabel} aria-live="polite">
           Showing {view.rows.length} {view.label.toLowerCase()} with {formatCurrency(activeTotal)} total
           cost. {nextHint}

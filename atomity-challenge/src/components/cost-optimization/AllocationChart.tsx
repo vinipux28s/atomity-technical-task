@@ -1,19 +1,27 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import type { CSSProperties } from "react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import type { CSSProperties, KeyboardEvent } from "react";
 import { formatCurrency } from "@/lib/formatters";
 import type { AllocationRow, AllocationView } from "@/types/costAllocation";
 import { AnimatedNumber } from "./AnimatedNumber";
 import styles from "./CostOptimizationSection.module.css";
 
 type AllocationChartProps = {
+  activeRowId: string | null;
+  onHighlightChange: (rowId: string | null) => void;
   onRowSelect: (row: AllocationRow) => void;
   projectedSavings: number;
   view: AllocationView;
 };
 
-export function AllocationChart({ onRowSelect, projectedSavings, view }: AllocationChartProps) {
+export function AllocationChart({
+  activeRowId,
+  onHighlightChange,
+  onRowSelect,
+  projectedSavings,
+  view,
+}: AllocationChartProps) {
   const reducedMotion = useReducedMotion();
   const maxTotal = Math.max(...view.rows.map((row) => row.total), 1);
   const chartLabel = `${view.label} allocation chart. Highest spend is ${
@@ -30,64 +38,115 @@ export function AllocationChart({ onRowSelect, projectedSavings, view }: Allocat
           <AnimatedNumber value={projectedSavings} formatter={(value) => formatCurrency(value, true)} /> reclaimable
         </p>
       </div>
-      <motion.div
-        aria-label={chartLabel}
-        animate="visible"
-        className={styles.chart}
-        initial={reducedMotion ? false : "hidden"}
-        key={`${view.level}-${view.parentId ?? "root"}`}
-        role="group"
-        variants={{
-          hidden: {},
-          visible: {
-            transition: {
-              staggerChildren: 0.08,
-            },
-          },
-        }}
-      >
-        {view.rows.map((row) => {
-          const barSize = Math.max((row.total / maxTotal) * 100, 8);
+      <LayoutGroup id="allocation-chart">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            aria-label={chartLabel}
+            animate="visible"
+            className={styles.chart}
+            initial={reducedMotion ? false : "hidden"}
+            key={`${view.level}-${view.parentId ?? "root"}`}
+            layout
+            role="group"
+            variants={{
+              hidden: {},
+              visible: {
+                transition: {
+                  staggerChildren: 0.05,
+                },
+              },
+            }}
+          >
+            {view.rows.map((row, index) => {
+              const barSize = Math.max((row.total / maxTotal) * 100, 8);
+              const isActive = activeRowId === row.id;
 
-          return (
-            <div className={styles.barColumn} key={row.id}>
-              <div className={styles.barTrack}>
-                <motion.button
-                  aria-label={
-                    row.nextLevelId
-                      ? `Drill into ${row.label}`
-                      : `${row.label}: ${formatCurrency(row.total)}`
-                  }
-                  className={styles.bar}
-                  disabled={!row.nextLevelId}
-                  onClick={() => {
-                    if (row.nextLevelId) {
-                      onRowSelect(row);
-                    }
-                  }}
-                  style={{ "--bar-size": `${barSize}%`, blockSize: "var(--bar-size)" } as CSSProperties}
-                  title={`${row.label}: ${formatCurrency(row.total)}`}
-                  type="button"
-                  variants={{
-                    hidden: { opacity: 0, scaleY: 0.34, y: 18 },
-                    visible: {
-                      opacity: 1,
-                      scaleY: 1,
-                      y: 0,
-                      transition: {
-                        duration: 0.62,
-                        ease: [0.22, 1, 0.36, 1],
-                      },
-                    },
-                  }}
-                />
-              </div>
-              <span className={styles.barValue}>{formatCurrency(row.total, true)}</span>
-              <span className={styles.barLabel}>{row.label}</span>
-            </div>
-          );
-        })}
-      </motion.div>
+              return (
+                <motion.div
+                  className={styles.barColumn}
+                  data-highlighted={isActive}
+                  key={row.id}
+                  layout
+                  layoutId={`allocation-bar-column-${index}`}
+                >
+                  <div className={styles.barTrack}>
+                    <motion.div
+                      aria-label={`${row.label} usage at ${formatCurrency(row.total)}`}
+                      aria-valuemax={maxTotal}
+                      aria-valuemin={0}
+                      aria-valuenow={row.total}
+                      className={styles.barMeter}
+                      data-highlighted={isActive}
+                      layout
+                      layoutId={`allocation-bar-meter-${index}`}
+                      role="progressbar"
+                    >
+                      <motion.button
+                        aria-label={
+                          row.nextLevelId
+                            ? `Drill into ${row.label}`
+                            : `${row.label}: ${formatCurrency(row.total)}`
+                        }
+                        className={styles.bar}
+                        data-highlighted={isActive}
+                        disabled={!row.nextLevelId}
+                        layout
+                        layoutId={`allocation-bar-fill-${index}`}
+                        onBlur={() => onHighlightChange(null)}
+                        onClick={() => {
+                          if (row.nextLevelId) {
+                            onRowSelect(row);
+                          }
+                        }}
+                        onFocus={() => onHighlightChange(row.id)}
+                        onKeyDown={(event) => handleBarKeyDown(event, row, onRowSelect)}
+                        onMouseEnter={() => onHighlightChange(row.id)}
+                        onMouseLeave={() => onHighlightChange(null)}
+                        style={{ "--bar-size": `${barSize}%`, blockSize: "var(--bar-size)" } as CSSProperties}
+                        title={`${row.label}: ${formatCurrency(row.total)}`}
+                        type="button"
+                        variants={{
+                          hidden: { opacity: 0, scaleY: 0.34, y: 18 },
+                          visible: {
+                            opacity: 1,
+                            scaleY: 1,
+                            y: 0,
+                            transition: {
+                              duration: 0.62,
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                          },
+                        }}
+                      />
+                    </motion.div>
+                  </div>
+                  <motion.span className={styles.barValue} layout layoutId={`allocation-bar-value-${index}`}>
+                    {formatCurrency(row.total, true)}
+                  </motion.span>
+                  <motion.span className={styles.barLabel} layout layoutId={`allocation-bar-label-${index}`}>
+                    {row.label}
+                  </motion.span>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
+      </LayoutGroup>
     </div>
   );
+}
+
+function handleBarKeyDown(
+  event: KeyboardEvent<HTMLButtonElement>,
+  row: AllocationRow,
+  onRowSelect: (row: AllocationRow) => void,
+) {
+  if (!row.nextLevelId) {
+    return;
+  }
+
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    onRowSelect(row);
+  }
 }

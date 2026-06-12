@@ -21,8 +21,9 @@ hierarchy: product categories, individual products, and product metrics.
 
 ## Animation Approach
 
-- Framer Motion powers the entrance, chart, drilldown, and number-counting animations.
+- Framer Motion powers the entrance, shared-layout drilldown, and number-counting animations.
 - The allocation panel animates after the API-backed data is ready.
+- Chart bars and table rows use shared layout transitions so hierarchy changes morph instead of hard-swapping.
 - Chart bars use staggered, eased motion so the hierarchy resolves in a clear order.
 - `prefers-reduced-motion` is respected through `MotionConfig` and global CSS that reduces animation and
   transition duration.
@@ -36,6 +37,7 @@ hierarchy: product categories, individual products, and product metrics.
   scoped CSS module.
 - Modern CSS is used intentionally: `clamp()`, logical properties, `color-mix()`, container queries,
   `:has()`, and native CSS nesting-compatible output from the build.
+- `:has()` is used to dim non-active table rows and bars while keeping the hovered or focused item emphasized.
 - Dark mode is supported through token overrides.
 
 ## Data Fetching And Caching
@@ -43,12 +45,14 @@ hierarchy: product categories, individual products, and product metrics.
 - Data is fetched from DummyJSON products:
   `https://dummyjson.com/products?limit=100&select=id,title,category,price,stock,weight,discountPercentage,rating,brand`.
 - TanStack Query handles caching, stale state, retry, and refetch behavior.
+- Query caching keeps revisits instant and avoids flashing the loading skeleton when navigating back up the hierarchy.
 - Product categories form the top level; total cost is the sum of product prices in that category.
 - Clicking a category column drills into individual products in that category.
 - Clicking a product column drills into metric-level cost components: price maps to CPU, weight maps
   to RAM, and stock maps to Storage.
 - The 7D, 30D, and 90D range control rescales the visible summary, chart, and table values.
 - Loading, error, and success states are rendered explicitly.
+- The loading state mirrors the real chart and table structure to avoid layout jumps.
 - Query defaults cache data for fast revisits and avoid redundant refetching on window focus.
 
 ## Libraries Used
@@ -60,6 +64,12 @@ hierarchy: product categories, individual products, and product metrics.
 - Tailwind CSS for utility styling.
 
 No pre-built UI component libraries, templates, or shadcn/MUI/Chakra-style components are used.
+
+## Accessibility
+
+- Semantic section, navigation, chart group, and table markup are used throughout.
+- Breadcrumbs, chart bars, and drilldown rows are keyboard accessible.
+- Chart meters expose `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` for assistive tech.
 
 ## Run Locally
 
