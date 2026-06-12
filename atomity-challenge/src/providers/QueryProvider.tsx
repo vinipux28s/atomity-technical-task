@@ -9,8 +9,9 @@ export default function QueryProvider({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
-            refetchOnWindowFocus: false, // Prevents annoying refetches when switching tabs
+            staleTime: 1000 * 60 * 5,
+            gcTime: 1000 * 60 * 30,
+            refetchOnWindowFocus: false,
           },
         },
       })
