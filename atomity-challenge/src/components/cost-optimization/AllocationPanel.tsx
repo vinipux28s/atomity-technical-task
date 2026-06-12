@@ -79,9 +79,15 @@ export function AllocationPanel({
               <button
                 aria-label={option.ariaLabel}
                 aria-pressed={dateRange === option.key}
-                className={styles.dateRangeButton}
+                className={`${styles.dateRangeButton} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2`}
                 key={option.key}
                 onClick={() => onDateRangeChange(option.key)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onDateRangeChange(option.key);
+                  }
+                }}
                 title={option.ariaLabel}
                 type="button"
               >
@@ -102,8 +108,14 @@ export function AllocationPanel({
                     </span>
                   ) : (
                     <button
-                      className={styles.breadcrumbButton}
+                      className={`${styles.breadcrumbButton} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2`}
                       onClick={() => onNavigate(item.level)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          onNavigate(item.level);
+                        }
+                      }}
                       type="button"
                     >
                       {item.label}

@@ -91,7 +91,7 @@ export function AllocationChart({
                             ? `Drill into ${row.label}`
                             : `${row.label}: ${formatCurrency(row.total)}`
                         }
-                        className={styles.bar}
+                        className={`${styles.bar} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2`}
                         data-highlighted={isActive}
                         disabled={!row.nextLevelId}
                         layout

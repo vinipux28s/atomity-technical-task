@@ -49,7 +49,7 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
 
               return (
                 <motion.tr
-                  className={styles.dataRow}
+                  className={`${styles.dataRow} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2`}
                   data-drillable={isDrillable}
                   data-highlighted={isActive}
                   exit={{ opacity: 0 }}
@@ -104,7 +104,7 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
 
           return (
             <article 
-              className={styles.mobileRow} 
+              className={`${styles.mobileRow} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2`} 
               key={row.id}
               data-drillable={isDrillable}
               data-highlighted={isActive}
