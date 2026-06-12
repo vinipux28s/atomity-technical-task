@@ -98,9 +98,30 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
         </table>
       </LayoutGroup>
       <div className={styles.mobileCards} aria-label={`${view.label} allocation cards`}>
-        {view.rows.map((row) => (
-          <article className={styles.mobileRow} key={row.id}>
-            <div className={styles.mobileRowHeader}>
+        {view.rows.map((row) => {
+          const isActive = activeRowId === row.id;
+          const isDrillable = Boolean(row.nextLevelId);
+
+          return (
+            <article 
+              className={styles.mobileRow} 
+              key={row.id}
+              data-drillable={isDrillable}
+              data-highlighted={isActive}
+              onBlur={() => onHighlightChange(null)}
+              onClick={() => {
+                if (isDrillable) {
+                  onRowSelect(row);
+                }
+              }}
+              onFocus={() => onHighlightChange(row.id)}
+              onKeyDown={(event) => handleRowKeyDown(event, row, onRowSelect)}
+              onMouseEnter={() => onHighlightChange(row.id)}
+              onMouseLeave={() => onHighlightChange(null)}
+              role={isDrillable ? "button" : undefined}
+              tabIndex={isDrillable ? 0 : undefined}
+            >
+              <div className={styles.mobileRowHeader}>
               <span className={styles.rowTitle}>
                 {row.label}
                 <span className={styles.rowDetail}>{row.detail}</span>
@@ -119,14 +140,15 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
               <span>Signal: {formatPercent(row.efficiency)}</span>
             </div>
           </article>
-        ))}
+        );
+        })}
       </div>
     </>
   );
 }
 
 function handleRowKeyDown(
-  event: KeyboardEvent<HTMLTableRowElement>,
+  event: KeyboardEvent<HTMLElement>,
   row: AllocationRow,
   onRowSelect: (row: AllocationRow) => void,
 ) {

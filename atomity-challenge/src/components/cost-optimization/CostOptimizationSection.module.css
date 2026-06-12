@@ -483,6 +483,35 @@
   border-radius: var(--radius-sm);
   background: var(--color-bg-secondary);
   padding: 0.62rem;
+  transition:
+    opacity 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+  outline: none;
+}
+
+.mobileRow[data-drillable="true"] {
+  cursor: pointer;
+}
+
+.mobileRow[data-drillable="true"]:hover,
+.mobileRow[data-drillable="true"]:focus-visible,
+.mobileRow[data-highlighted="true"] {
+  background: color-mix(in srgb, var(--color-accent-primary) 7%, transparent);
+  border-color: var(--color-border-strong);
+}
+
+.mobileRow:focus-visible {
+  outline: 3px solid var(--color-border-strong);
+  outline-offset: 3px;
+}
+
+.mobileCards:has(.mobileRow[data-highlighted="true"]) .mobileRow {
+  opacity: 0.44;
+}
+
+.mobileCards:has(.mobileRow[data-highlighted="true"]) .mobileRow[data-highlighted="true"] {
+  opacity: 1;
 }
 
 .mobileRowHeader {
