@@ -15,6 +15,7 @@ import { AllocationPanel } from "./AllocationPanel";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { AsyncState } from "./AsyncState";
 import styles from "./CostOptimizationSection.module.css";
+import { useTheme } from "@/providers/ThemeProvider";
 
 const DATE_RANGE_OPTIONS: Array<{
   ariaLabel: string;
@@ -32,6 +33,7 @@ export function CostOptimizationSection() {
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [dateRange, setDateRange] = useState<DateRangeKey>("30d");
   const reducedMotion = useReducedMotion();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const { data, error, isError, isLoading, retry } = useCostAllocationData();
   const selectedRange =
     DATE_RANGE_OPTIONS.find((option) => option.key === dateRange) ?? DATE_RANGE_OPTIONS[1];
@@ -127,9 +129,24 @@ export function CostOptimizationSection() {
             whileInView={reducedMotion ? undefined : { opacity: 1, transition: { duration: 0.6 }, x: 0 }}
           >
             <p className={styles.eyebrow}>Atomity retail dashboard</p>
-            <h1 className={styles.title} id="cost-optimization-title">
-              Track your inventory.
-            </h1>
+            <div className={styles.copyHeader}>
+              <h1 className={styles.title} id="cost-optimization-title">
+                Track your inventory.
+              </h1>
+              <button
+                aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} mode`}
+                className={styles.themeToggle}
+                onClick={toggleTheme}
+                type="button"
+              >
+                <span className={styles.themeToggleLabel}>
+                  {resolvedTheme === "dark" ? "Dark" : "Light"}
+                </span>
+                <span aria-hidden="true" className={styles.themeToggleIcon}>
+                  {resolvedTheme === "dark" ? "☾" : "☀"}
+                </span>
+              </button>
+            </div>
             <p className={styles.lead}>
               A live retail lens that groups inventory by product category, drills into individual products,
               then exposes the product metrics behind them.

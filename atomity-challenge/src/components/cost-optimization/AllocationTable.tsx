@@ -43,7 +43,7 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            {view.rows.map((row, index) => {
+            {view.rows.map((row) => {
               const isActive = activeRowId === row.id;
               const isDrillable = Boolean(row.nextLevelId);
 

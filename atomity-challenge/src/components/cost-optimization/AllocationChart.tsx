@@ -58,7 +58,7 @@ export function AllocationChart({
               },
             }}
           >
-            {view.rows.map((row, index) => {
+            {view.rows.map((row) => {
               const barSize = Math.max((row.total / maxTotal) * 100, 8);
               const isActive = activeRowId === row.id;
 
