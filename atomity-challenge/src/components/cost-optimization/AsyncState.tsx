@@ -23,9 +23,39 @@ export function AsyncState(props: AsyncStateProps) {
         initial={false}
       >
         <div className={styles.skeletonToolbar} />
+        <div className={styles.skeletonHeader}>
+          <div className={styles.skeletonCaption} />
+          <div className={styles.skeletonBadge} />
+        </div>
         <div className={styles.skeletonChart} />
-        <div className={styles.skeletonLine} />
-        <div className={styles.skeletonLine} />
+        <div className={styles.skeletonBars} aria-hidden="true">
+          <div className={styles.skeletonBarColumn}>
+            <div className={styles.skeletonBarTall} />
+            <div className={styles.skeletonLabel} />
+          </div>
+          <div className={styles.skeletonBarColumn}>
+            <div className={styles.skeletonBarMedium} />
+            <div className={styles.skeletonLabel} />
+          </div>
+          <div className={styles.skeletonBarColumn}>
+            <div className={styles.skeletonBarMedium} />
+            <div className={styles.skeletonLabel} />
+          </div>
+          <div className={styles.skeletonBarColumn}>
+            <div className={styles.skeletonBarShort} />
+            <div className={styles.skeletonLabel} />
+          </div>
+          <div className={styles.skeletonBarColumn}>
+            <div className={styles.skeletonBarShort} />
+            <div className={styles.skeletonLabel} />
+          </div>
+        </div>
+        <div className={styles.skeletonTable} aria-hidden="true">
+          <div className={styles.skeletonTableRow} />
+          <div className={styles.skeletonTableRow} />
+          <div className={styles.skeletonTableRow} />
+          <div className={styles.skeletonTableRow} />
+        </div>
         <span className="sr-only">Loading cost allocation data</span>
       </motion.div>
     );

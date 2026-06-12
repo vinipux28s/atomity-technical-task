@@ -1,4 +1,4 @@
-export type ResourceKey = "cpu" | "ram" | "storage";
+export type ResourceKey = "price" | "weight" | "stock";
 
 export type AllocationLevel = "category" | "product" | "metric";
 

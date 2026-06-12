@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useEffect } from "react";
 
 type AnimatedNumberProps = {
@@ -10,22 +10,27 @@ type AnimatedNumberProps = {
 
 export function AnimatedNumber({ value, formatter }: AnimatedNumberProps) {
   const reducedMotion = useReducedMotion();
-  const count = useMotionValue(reducedMotion ? value : 0);
-  const displayValue = useTransform(count, (latest) => formatter(Math.round(latest)));
+  const rawValue = useMotionValue(reducedMotion ? value : 0);
+  const springValue = useSpring(rawValue, {
+    damping: 28,
+    mass: 0.6,
+    stiffness: 180,
+  });
+  const displayValue = useTransform(springValue, (latest) => formatter(Math.round(latest)));
 
   useEffect(() => {
     if (reducedMotion) {
-      count.set(value);
+      rawValue.set(value);
       return;
     }
 
-    const controls = animate(count, value, {
-      duration: 0.9,
+    const controls = animate(rawValue, value, {
+      duration: 0.82,
       ease: [0.22, 1, 0.36, 1],
     });
 
     return controls.stop;
-  }, [count, reducedMotion, value]);
+  }, [rawValue, reducedMotion, value]);
 
   return <motion.span>{displayValue}</motion.span>;
 }

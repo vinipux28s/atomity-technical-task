@@ -126,31 +126,31 @@ export function CostOptimizationSection() {
             viewport={{ amount: 0.3, once: true }}
             whileInView={reducedMotion ? undefined : { opacity: 1, transition: { duration: 0.6 }, x: 0 }}
           >
-            <p className={styles.eyebrow}>Atomity allocation engine</p>
+            <p className={styles.eyebrow}>Atomity retail dashboard</p>
             <h1 className={styles.title} id="cost-optimization-title">
-              Trace every cloud dollar.
+              Track your inventory.
             </h1>
             <p className={styles.lead}>
-              A live cost lens that groups spend by product category, drills into individual products,
-              then exposes the product metrics behind the cost breakdown.
+              A live retail lens that groups inventory by product category, drills into individual products,
+              then exposes the product metrics behind them.
             </p>
             {summary ? (
-              <div className={styles.summaryGrid} aria-label="Cost allocation summary">
+              <div className={styles.summaryGrid} aria-label="Inventory allocation summary">
                 <SummaryCard
-                  hint="Summed from product categories"
-                  label="Tracked spend"
+                  hint="Summed total values"
+                  label="Tracked value"
                   value={summary.totalSpend}
                   formatter={formatCurrency}
                 />
                 <SummaryCard
-                  hint="Discount signal translated to savings"
-                  label="Projected reclaim"
+                  hint="Projected discount loss"
+                  label="Potential discount loss"
                   value={summary.projectedSavings}
                   formatter={formatCurrency}
                 />
                 <SummaryCard
-                  hint="Average waste reduction signal"
-                  label="Efficiency"
+                  hint="Average discount percentage"
+                  label="Avg. discount"
                   value={summary.averageEfficiency}
                   formatter={formatPercent}
                 />
@@ -205,9 +205,9 @@ function scaleAllocationView(view: AllocationView, multiplier: number): Allocati
 
 function scaleBreakdown(breakdown: ResourceBreakdown, multiplier: number): ResourceBreakdown {
   return {
-    cpu: scaleCost(breakdown.cpu, multiplier),
-    ram: scaleCost(breakdown.ram, multiplier),
-    storage: scaleCost(breakdown.storage, multiplier),
+    price: scaleCost(breakdown.price, multiplier),
+    weight: scaleCost(breakdown.weight, multiplier),
+    stock: scaleCost(breakdown.stock, multiplier),
   };
 }
 
