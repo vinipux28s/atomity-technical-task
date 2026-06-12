@@ -1,3 +1,9 @@
+import { CostOptimizationSection } from "@/components/cost-optimization/CostOptimizationSection";
+
 export default function Home() {
-  return <h1>Atomity Cost Optimization Dashboard</h1>;
+  return (
+    <main>
+      <CostOptimizationSection />
+    </main>
+  );
 }

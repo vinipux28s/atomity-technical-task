@@ -163,7 +163,11 @@ function transformCarts(response: DummyJsonCartsResponse): CostAllocationData {
   const podRows = primaryCluster.cart.products
     .slice(0, 5)
     .map((product, index) => productToAllocationRow(product, index, primaryCluster.cart.id))
-    .sort((left, right) => right.total - left.total);
+    .sort((left, right) => right.total - left.total)
+    .map((row, index) => ({
+      ...row,
+      label: `Pod ${letter(index)}`,
+    }));
   const views: AllocationView[] = [
     {
       scope: "cluster",
@@ -194,7 +198,7 @@ export function useCostAllocationData() {
 
   return {
     data: query.data,
-    isLoading: query.isLoading,
+    isLoading: query.isPending,
     isFetching: query.isFetching,
     isError: query.isError,
     error: query.error instanceof Error ? query.error : null,

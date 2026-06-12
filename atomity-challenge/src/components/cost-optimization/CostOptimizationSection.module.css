@@ -1,0 +1,586 @@
+.feature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-border-muted) 38%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-border-muted) 34%, transparent) 1px,
+      transparent 1px
+    ),
+    var(--color-bg-primary);
+  background-size: 6rem 6rem;
+}
+
+.feature::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-accent-soft) 72%, transparent),
+    transparent 44%,
+    color-mix(in srgb, var(--color-bg-muted) 74%, transparent)
+  );
+  content: "";
+  mask-image: linear-gradient(to bottom, black, transparent 92%);
+}
+
+.shell {
+  inline-size: min(100%, var(--max-content));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(36rem, 1.12fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.copy {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  min-inline-size: 0;
+}
+
+.eyebrow {
+  inline-size: fit-content;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-text-primary);
+  font-size: 0.78rem;
+  font-weight: 740;
+  letter-spacing: 0;
+  padding-block: 0.42rem;
+  padding-inline: 0.72rem;
+}
+
+.title {
+  max-inline-size: 12ch;
+  color: var(--color-text-primary);
+  font-size: clamp(3rem, 8vw, 6.8rem);
+  font-weight: 780;
+  letter-spacing: 0;
+  line-height: 0.93;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.lead {
+  max-inline-size: 36rem;
+  color: var(--color-text-secondary);
+  font-size: clamp(1rem, 1.6vw, 1.18rem);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+}
+
+.summaryCard {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-secondary) 78%, transparent);
+  box-shadow: 0 1rem 2rem color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+  display: grid;
+  gap: 0.28rem;
+  min-block-size: 6rem;
+  padding: clamp(0.85rem, 2vw, 1.1rem);
+}
+
+.summaryLabel {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 680;
+}
+
+.summaryValue {
+  color: var(--color-text-primary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(1.25rem, 2.4vw, 1.78rem);
+  font-weight: 760;
+}
+
+.summaryHint {
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+}
+
+.panelShell {
+  container-type: inline-size;
+}
+
+.panel {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--color-bg-secondary) 94%, transparent);
+  box-shadow: var(--shadow-panel);
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.4rem);
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pill,
+.viewTabs {
+  min-block-size: 2.6rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.pill {
+  display: inline-grid;
+  place-items: center;
+  padding-inline: 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 720;
+}
+
+.viewTabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(6.5rem, 1fr));
+  overflow: hidden;
+}
+
+.viewTabs::before {
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline-start: 0.25rem;
+  inline-size: calc(50% - 0.25rem);
+  border-radius: calc(var(--radius-sm) - 0.18rem);
+  background: var(--color-accent-primary);
+  box-shadow: var(--shadow-control);
+  content: "";
+  transition: transform 240ms ease;
+}
+
+.viewTabs:has(button:nth-of-type(2)[aria-selected="true"])::before {
+  transform: translateX(100%);
+}
+
+.tabButton {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 760;
+  overflow-wrap: anywhere;
+  padding-inline: 0.9rem;
+}
+
+.tabButton:focus-visible,
+.retryButton:focus-visible {
+  outline: 3px solid var(--color-border-strong);
+  outline-offset: 3px;
+}
+
+.tabButton[aria-selected="true"] {
+  color: var(--color-text-primary);
+}
+
+.chartWrap {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.chartHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drillLabel {
+  color: var(--color-text-secondary);
+  font-size: 0.84rem;
+  font-weight: 670;
+}
+
+.savingsTag {
+  border: 1px solid color-mix(in srgb, var(--color-accent-warning) 42%, var(--color-border-muted));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-accent-warning) 16%, var(--color-bg-secondary));
+  color: var(--color-text-primary);
+  font-size: 0.8rem;
+  font-weight: 720;
+  padding-block: 0.38rem;
+  padding-inline: 0.62rem;
+}
+
+.chart {
+  --chart-height: clamp(12rem, 25vw, 18rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.8rem, 1fr));
+  gap: clamp(0.6rem, 1.8vw, 1rem);
+  align-items: end;
+  min-block-size: calc(var(--chart-height) + 4rem);
+  border-block: 1px solid var(--color-border-muted);
+  padding-block: 1rem 0.85rem;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc((var(--chart-height) / 4) - 1px),
+    color-mix(in srgb, var(--color-border-muted) 74%, transparent) calc(var(--chart-height) / 4)
+  );
+  background-size: 100% var(--chart-height);
+}
+
+.barColumn {
+  display: grid;
+  grid-template-rows: var(--chart-height) auto auto;
+  gap: 0.45rem;
+  justify-items: center;
+  min-inline-size: 0;
+}
+
+.barTrack {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: var(--chart-height);
+}
+
+.bar {
+  position: relative;
+  inline-size: min(4.9rem, 78%);
+  min-block-size: 0.8rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    180deg,
+    var(--color-accent-primary),
+    color-mix(in srgb, var(--color-accent-strong) 86%, var(--color-accent-primary))
+  );
+  box-shadow: 0 1rem 1.6rem color-mix(in srgb, var(--color-accent-strong) 18%, transparent);
+  transform-origin: bottom;
+}
+
+.bar::after {
+  position: absolute;
+  inset-block-start: 0.55rem;
+  inset-inline: 18%;
+  block-size: 0.38rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text-inverse) 48%, transparent);
+  content: "";
+}
+
+.barValue {
+  color: var(--color-text-primary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8rem;
+  font-weight: 760;
+}
+
+.barLabel {
+  max-inline-size: 100%;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+  font-weight: 780;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.dataTable {
+  inline-size: 100%;
+  border-collapse: collapse;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+}
+
+.dataTable th {
+  color: var(--color-text-primary);
+  font-size: 0.76rem;
+  font-weight: 780;
+  padding-block: 0.6rem;
+  text-align: end;
+}
+
+.dataTable th:first-child,
+.dataTable td:first-child {
+  text-align: start;
+}
+
+.dataTable td {
+  border-block-start: 1px solid color-mix(in srgb, var(--color-border-muted) 70%, transparent);
+  color: var(--color-text-secondary);
+  font-family: var(--font-geist-mono), monospace;
+  padding-block: 0.78rem;
+  text-align: end;
+}
+
+.dataTable tbody tr:first-child td,
+.dataTable tbody tr:first-child .rowTitle {
+  color: var(--color-text-primary);
+}
+
+.rowTitle {
+  display: grid;
+  gap: 0.14rem;
+  color: var(--color-text-primary);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-weight: 790;
+}
+
+.rowDetail {
+  color: var(--color-text-secondary);
+  font-size: 0.74rem;
+  font-weight: 520;
+}
+
+.tableTotal {
+  color: var(--color-text-primary);
+  font-weight: 820;
+}
+
+.mobileCards {
+  display: none;
+  gap: 0.75rem;
+}
+
+.mobileRow {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-secondary);
+  padding: 0.85rem;
+}
+
+.mobileRowHeader {
+  display: flex;
+  gap: 0.75rem;
+  align-items: start;
+  justify-content: space-between;
+  margin-block-end: 0.7rem;
+}
+
+.mobileBreakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  color: var(--color-text-secondary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.78rem;
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.metricCard {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-secondary) 86%, transparent);
+  display: grid;
+  gap: 0.65rem;
+  min-inline-size: 0;
+  padding: 0.9rem;
+}
+
+.metricIcon {
+  inline-size: 2.45rem;
+  block-size: 2.45rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-text-primary);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.82rem;
+  font-weight: 820;
+}
+
+.metricLabel {
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+  font-weight: 780;
+}
+
+.metricValue {
+  color: var(--color-text-primary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  font-weight: 780;
+}
+
+.metricMeta {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+.meterTrack {
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: 0.42rem;
+  border-radius: 999px;
+  background: var(--color-bg-muted);
+}
+
+.meterFill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--color-accent-primary);
+}
+
+.asyncPanel {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-panel);
+  display: grid;
+  gap: 1rem;
+  min-block-size: 34rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.skeletonToolbar,
+.skeletonChart,
+.skeletonLine {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-muted),
+    color-mix(in srgb, var(--color-accent-soft) 62%, var(--color-bg-secondary)),
+    var(--color-bg-muted)
+  );
+  background-size: 240% 100%;
+}
+
+.skeletonToolbar {
+  inline-size: 70%;
+  block-size: 2.6rem;
+}
+
+.skeletonChart {
+  block-size: 18rem;
+}
+
+.skeletonLine {
+  block-size: 3.2rem;
+}
+
+.errorTitle {
+  color: var(--color-text-primary);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 780;
+}
+
+.errorText {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.retryButton {
+  inline-size: fit-content;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-primary);
+  cursor: pointer;
+  font-weight: 780;
+  padding-block: 0.72rem;
+  padding-inline: 1rem;
+}
+
+@keyframes skeletonShift {
+  from {
+    background-position: 140% 0;
+  }
+
+  to {
+    background-position: -140% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeletonToolbar,
+  .skeletonChart,
+  .skeletonLine {
+    animation: skeletonShift 1.4s ease-in-out infinite;
+  }
+}
+
+@container (max-width: 39rem) {
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .viewTabs {
+    inline-size: 100%;
+  }
+
+  .dataTable {
+    display: none;
+  }
+
+  .mobileCards {
+    display: grid;
+  }
+}
+
+@media (max-width: 68rem) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .copy {
+    max-inline-size: 48rem;
+  }
+
+  .title {
+    max-inline-size: 14ch;
+  }
+
+  .metricsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 42rem) {
+  .summaryGrid,
+  .metricsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: clamp(2.6rem, 11vw, 3rem);
+    max-inline-size: 100%;
+  }
+
+  .lead {
+    max-inline-size: 30ch;
+  }
+
+  .chart {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-block-size: calc(var(--chart-height) * 2 + 7rem);
+  }
+}
