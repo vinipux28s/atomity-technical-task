@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 export type ThemeMode = "light" | "dark";
@@ -14,38 +14,43 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = "atomity-theme";
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(() => {
-    if (typeof window === "undefined") {
-      return "light";
-    }
-
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-
-    if (stored === "dark" || stored === "light") {
-      return stored;
-    }
-
-    const existingTheme = document.documentElement.dataset.theme;
-
-    if (existingTheme === "dark" || existingTheme === "light") {
-      return existingTheme;
-    }
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  });
-
-  function setTheme(nextTheme: ThemeMode) {
-    setThemeState(nextTheme);
-    document.documentElement.dataset.theme = nextTheme;
-    window.localStorage.setItem(STORAGE_KEY, nextTheme);
+function getThemeSnapshot(): ThemeMode {
+  if (typeof window === "undefined") {
+    return "light";
   }
+
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+
+  if (stored === "dark" || stored === "light") {
+    return stored;
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function getServerSnapshot(): ThemeMode {
+  return "light";
+}
+
+function subscribe(listener: () => void) {
+  window.addEventListener("storage", listener);
+  return () => window.removeEventListener("storage", listener);
+}
+
+function applyTheme(theme: ThemeMode) {
+  document.documentElement.dataset.theme = theme;
+  window.localStorage.setItem(STORAGE_KEY, theme);
+  window.dispatchEvent(new Event("storage"));
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const theme = useSyncExternalStore(subscribe, getThemeSnapshot, getServerSnapshot);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
       resolvedTheme: theme,
-      setTheme,
-      toggleTheme: () => setTheme(theme === "dark" ? "light" : "dark"),
+      setTheme: applyTheme,
+      toggleTheme: () => applyTheme(theme === "dark" ? "light" : "dark"),
     }),
     [theme],
   );
