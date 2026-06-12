@@ -162,6 +162,41 @@
   font-weight: 720;
 }
 
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--color-text-secondary);
+  font-size: 0.86rem;
+  font-weight: 720;
+}
+
+.breadcrumbItem {
+  display: inline-flex;
+  gap: 0.42rem;
+  align-items: center;
+}
+
+.breadcrumbButton {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-secondary);
+  cursor: pointer;
+  padding-block: 0.55rem;
+  padding-inline: 0.7rem;
+}
+
+.breadcrumbCurrent {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-primary);
+  color: var(--color-text-primary);
+  padding-block: 0.55rem;
+  padding-inline: 0.7rem;
+}
+
 .viewTabs {
   position: relative;
   display: grid;
@@ -198,7 +233,9 @@
 }
 
 .tabButton:focus-visible,
-.retryButton:focus-visible {
+.retryButton:focus-visible,
+.breadcrumbButton:focus-visible,
+.bar:focus-visible {
   outline: 3px solid var(--color-border-strong);
   outline-offset: 3px;
 }
@@ -273,6 +310,7 @@
 
 .bar {
   position: relative;
+  border: 0;
   inline-size: min(4.9rem, 78%);
   min-block-size: 0.8rem;
   border-radius: var(--radius-sm);
@@ -282,7 +320,12 @@
     color-mix(in srgb, var(--color-accent-strong) 86%, var(--color-accent-primary))
   );
   box-shadow: 0 1rem 1.6rem color-mix(in srgb, var(--color-accent-strong) 18%, transparent);
+  cursor: pointer;
   transform-origin: bottom;
+}
+
+.bar:disabled {
+  cursor: default;
 }
 
 .bar::after {

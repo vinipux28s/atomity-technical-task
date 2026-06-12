@@ -1,10 +1,10 @@
 "use client";
 
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
-import { useCostAllocationData } from "@/hooks/useCostAllocationData";
+import { useMemo, useState } from "react";
+import { buildMetrics, useCostAllocationData } from "@/hooks/useCostAllocationData";
 import { formatCurrency, formatNumber, formatPercent } from "@/lib/formatters";
-import type { AllocationScope } from "@/types/costAllocation";
+import type { AllocationLevel, AllocationRow } from "@/types/costAllocation";
 import { AllocationPanel } from "./AllocationPanel";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { AsyncState } from "./AsyncState";
@@ -12,10 +12,79 @@ import { MetricTiles } from "./MetricTiles";
 import styles from "./CostOptimizationSection.module.css";
 
 export function CostOptimizationSection() {
-  const [activeScope, setActiveScope] = useState<AllocationScope>("cluster");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
   const { data, error, isError, isLoading, retry } = useCostAllocationData();
   const summary = data?.summary;
+  const activeView = useMemo(() => {
+    if (!data) {
+      return null;
+    }
+
+    if (selectedProductId && data.metricViews[selectedProductId]) {
+      return data.metricViews[selectedProductId];
+    }
+
+    if (selectedCategoryId && data.productViews[selectedCategoryId]) {
+      return data.productViews[selectedCategoryId];
+    }
+
+    return data.rootView;
+  }, [data, selectedCategoryId, selectedProductId]);
+  const breadcrumbs = useMemo(() => {
+    if (!data || !activeView) {
+      return [];
+    }
+
+    const items: Array<{ label: string; level: AllocationLevel }> = [
+      { label: "Product Categories", level: "category" },
+    ];
+
+    if (selectedCategoryId && data.productViews[selectedCategoryId]) {
+      items.push({
+        label: data.productViews[selectedCategoryId].parentLabel ?? "Products",
+        level: "product",
+      });
+    }
+
+    if (selectedProductId && data.metricViews[selectedProductId]) {
+      items.push({
+        label: data.metricViews[selectedProductId].parentLabel ?? "Metrics",
+        level: "metric",
+      });
+    }
+
+    return items;
+  }, [activeView, data, selectedCategoryId, selectedProductId]);
+  const activeMetrics = useMemo(
+    () => (activeView ? buildMetrics(activeView.rows) : data?.metrics ?? []),
+    [activeView, data?.metrics],
+  );
+
+  function handleRowSelect(row: AllocationRow) {
+    if (row.level === "category" && row.nextLevelId) {
+      setSelectedCategoryId(row.nextLevelId);
+      setSelectedProductId(null);
+      return;
+    }
+
+    if (row.level === "product" && row.nextLevelId) {
+      setSelectedProductId(row.nextLevelId);
+    }
+  }
+
+  function handleNavigate(level: AllocationLevel) {
+    if (level === "category") {
+      setSelectedCategoryId(null);
+      setSelectedProductId(null);
+      return;
+    }
+
+    if (level === "product") {
+      setSelectedProductId(null);
+    }
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -35,13 +104,13 @@ export function CostOptimizationSection() {
               Trace every cloud dollar.
             </h1>
             <p className={styles.lead}>
-              A live cost lens that groups spend by cluster, then drills into the workload layer where
-              optimization work actually starts.
+              A live cost lens that groups spend by product category, drills into individual products,
+              then exposes the product metrics behind the cost breakdown.
             </p>
             {summary ? (
               <div className={styles.summaryGrid} aria-label="Cost allocation summary">
                 <SummaryCard
-                  hint="Allocated from API cart totals"
+                  hint="Summed from product categories"
                   label="Tracked spend"
                   value={summary.totalSpend}
                   formatter={formatCurrency}
@@ -59,8 +128,8 @@ export function CostOptimizationSection() {
                   formatter={formatPercent}
                 />
                 <SummaryCard
-                  hint="Quantity-weighted workloads"
-                  label="Active workloads"
+                  hint="Products in selected categories"
+                  label="Products tracked"
                   value={summary.activeWorkloads}
                   formatter={formatNumber}
                 />
@@ -76,15 +145,16 @@ export function CostOptimizationSection() {
               type="error"
             />
           ) : null}
-          {data ? (
+          {data && activeView ? (
             <div className={styles.dashboard}>
               <AllocationPanel
-                activeScope={activeScope}
+                breadcrumbs={breadcrumbs}
+                onNavigate={handleNavigate}
+                onRowSelect={handleRowSelect}
                 projectedSavings={data.summary.projectedSavings}
-                setActiveScope={setActiveScope}
-                views={data.views}
+                view={activeView}
               />
-              <MetricTiles metrics={data.metrics} />
+              <MetricTiles metrics={activeMetrics} />
             </div>
           ) : null}
         </div>

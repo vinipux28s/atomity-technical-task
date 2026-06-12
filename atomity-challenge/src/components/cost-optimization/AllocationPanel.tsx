@@ -2,27 +2,39 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { formatCurrency } from "@/lib/formatters";
-import type { AllocationScope, AllocationView } from "@/types/costAllocation";
+import type { AllocationLevel, AllocationRow, AllocationView } from "@/types/costAllocation";
 import { AllocationChart } from "./AllocationChart";
 import { AllocationTable } from "./AllocationTable";
 import styles from "./CostOptimizationSection.module.css";
 
+type BreadcrumbItem = {
+  label: string;
+  level: AllocationLevel;
+};
+
 type AllocationPanelProps = {
-  activeScope: AllocationScope;
+  breadcrumbs: BreadcrumbItem[];
+  onNavigate: (level: AllocationLevel) => void;
+  onRowSelect: (row: AllocationRow) => void;
   projectedSavings: number;
-  setActiveScope: (scope: AllocationScope) => void;
-  views: AllocationView[];
+  view: AllocationView;
 };
 
 export function AllocationPanel({
-  activeScope,
+  breadcrumbs,
+  onNavigate,
+  onRowSelect,
   projectedSavings,
-  setActiveScope,
-  views,
+  view,
 }: AllocationPanelProps) {
   const reducedMotion = useReducedMotion();
-  const activeView = views.find((view) => view.scope === activeScope) ?? views[0];
-  const activeTotal = activeView.rows.reduce((sum, row) => sum + row.total, 0);
+  const activeTotal = view.rows.reduce((sum, row) => sum + row.total, 0);
+  const nextHint =
+    view.level === "category"
+      ? "Select a category column to inspect its products."
+      : view.level === "product"
+        ? "Select a product column to inspect mapped product metrics."
+        : "Metric mapping is the lowest hierarchy level.";
 
   return (
     <div className={styles.panelShell}>
@@ -42,26 +54,36 @@ export function AllocationPanel({
       >
         <div className={styles.toolbar}>
           <div className={styles.pill}>Last 30 Days</div>
-          <div aria-label="Allocation grouping" className={styles.viewTabs} role="tablist">
-            {views.map((view) => (
-              <button
-                aria-selected={view.scope === activeScope}
-                className={styles.tabButton}
-                key={view.scope}
-                onClick={() => setActiveScope(view.scope)}
-                role="tab"
-                type="button"
-              >
-                {view.label}
-              </button>
-            ))}
-          </div>
+          <nav aria-label="Allocation hierarchy" className={styles.breadcrumbs}>
+            {breadcrumbs.map((item, index) => {
+              const isLast = index === breadcrumbs.length - 1;
+
+              return (
+                <span className={styles.breadcrumbItem} key={`${item.level}-${item.label}`}>
+                  {index > 0 ? <span aria-hidden="true">/</span> : null}
+                  {isLast ? (
+                    <span aria-current="page" className={styles.breadcrumbCurrent}>
+                      {item.label}
+                    </span>
+                  ) : (
+                    <button
+                      className={styles.breadcrumbButton}
+                      onClick={() => onNavigate(item.level)}
+                      type="button"
+                    >
+                      {item.label}
+                    </button>
+                  )}
+                </span>
+              );
+            })}
+          </nav>
         </div>
-        <AllocationChart projectedSavings={projectedSavings} view={activeView} />
-        <AllocationTable view={activeView} />
+        <AllocationChart onRowSelect={onRowSelect} projectedSavings={projectedSavings} view={view} />
+        <AllocationTable view={view} />
         <p className={styles.drillLabel} aria-live="polite">
-          Showing {activeView.rows.length} {activeView.label.toLowerCase()} groups with{" "}
-          {formatCurrency(activeTotal)} allocated spend.
+          Showing {view.rows.length} {view.label.toLowerCase()} with {formatCurrency(activeTotal)} total
+          cost. {nextHint}
         </p>
       </motion.div>
     </div>

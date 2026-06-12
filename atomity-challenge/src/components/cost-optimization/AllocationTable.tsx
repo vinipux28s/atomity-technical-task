@@ -4,10 +4,8 @@ import styles from "./CostOptimizationSection.module.css";
 
 const RESOURCE_COLUMNS: { key: ResourceKey; label: string }[] = [
   { key: "cpu", label: "CPU" },
-  { key: "gpu", label: "GPU" },
   { key: "ram", label: "RAM" },
   { key: "storage", label: "Storage" },
-  { key: "network", label: "Network" },
 ];
 
 type AllocationTableProps = {
@@ -27,7 +25,7 @@ export function AllocationTable({ view }: AllocationTableProps) {
                 {resource.label}
               </th>
             ))}
-            <th scope="col">Efficiency</th>
+            <th scope="col">Signal</th>
             <th scope="col">Total</th>
           </tr>
         </thead>
@@ -65,7 +63,7 @@ export function AllocationTable({ view }: AllocationTableProps) {
                   {resource.label}: {formatCurrency(row.breakdown[resource.key], true)}
                 </span>
               ))}
-              <span>Efficiency: {formatPercent(row.efficiency)}</span>
+              <span>Signal: {formatPercent(row.efficiency)}</span>
             </div>
           </article>
         ))}

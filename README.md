@@ -14,10 +14,10 @@ Deployment was not performed from this local environment. For Vercel, set the pr
 
 ## Feature Choice
 
-I chose Option A because it is closest to the core cloud optimization workflow: start with cluster-level
-spend, identify the heavy areas, then drill into workload-level allocation. The implementation keeps the
-clean green analytics language from the video, but turns it into a richer dashboard surface with summary
-KPIs, a grouped chart, a detailed allocation table, and resource metric cards.
+I chose Option A because it is closest to the core cloud optimization workflow: start with a high-level
+allocation view, identify the heavy areas, then drill into lower-level detail. The implementation keeps
+the clean green analytics language from the video, but maps DummyJSON product data into a three-level
+hierarchy: product categories, individual products, and product metrics.
 
 ## Animation Approach
 
@@ -40,10 +40,13 @@ KPIs, a grouped chart, a detailed allocation table, and resource metric cards.
 
 ## Data Fetching And Caching
 
-- Data is fetched from DummyJSON carts: `https://dummyjson.com/carts?limit=8`.
+- Data is fetched from DummyJSON products:
+  `https://dummyjson.com/products?limit=100&select=id,title,category,price,stock,weight,discountPercentage,rating,brand`.
 - TanStack Query handles caching, stale state, retry, and refetch behavior.
-- The raw cart totals, discounts, quantities, and product rows are transformed into cluster and pod
-  allocation views.
+- Product categories form the top level; total cost is the sum of product prices in that category.
+- Clicking a category column drills into individual products in that category.
+- Clicking a product column drills into metric-level cost components: price maps to CPU, weight maps
+  to RAM, and stock maps to Storage.
 - Loading, error, and success states are rendered explicitly.
 - Query defaults cache data for fast revisits and avoid redundant refetching on window focus.
 
@@ -79,7 +82,7 @@ Responsive checks were performed at desktop, tablet, and mobile widths.
 
 ## Tradeoffs
 
-- DummyJSON is not cloud data, so the data layer deterministically maps cart values into cloud allocation
+- DummyJSON is not cloud data, so the data layer deterministically maps product fields into allocation
   metrics. This keeps the UI dynamic while staying within the public API requirement.
 - Deployment is documented but not completed locally; the live URL should be added after Vercel deployment.
 - With more time, I would add an explicit light/dark toggle and a small API mocking layer for deterministic

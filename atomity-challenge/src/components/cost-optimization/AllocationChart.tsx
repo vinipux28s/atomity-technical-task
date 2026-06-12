@@ -3,21 +3,22 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { CSSProperties } from "react";
 import { formatCurrency } from "@/lib/formatters";
-import type { AllocationView } from "@/types/costAllocation";
+import type { AllocationRow, AllocationView } from "@/types/costAllocation";
 import { AnimatedNumber } from "./AnimatedNumber";
 import styles from "./CostOptimizationSection.module.css";
 
 type AllocationChartProps = {
+  onRowSelect: (row: AllocationRow) => void;
   projectedSavings: number;
   view: AllocationView;
 };
 
-export function AllocationChart({ projectedSavings, view }: AllocationChartProps) {
+export function AllocationChart({ onRowSelect, projectedSavings, view }: AllocationChartProps) {
   const reducedMotion = useReducedMotion();
   const maxTotal = Math.max(...view.rows.map((row) => row.total), 1);
   const chartLabel = `${view.label} allocation chart. Highest spend is ${
     view.rows[0]?.label ?? "unavailable"
-  }.`;
+  }. ${view.level === "metric" ? "Metric columns are the lowest level." : "Select a column to drill down."}`;
 
   return (
     <div className={styles.chartWrap}>
@@ -34,8 +35,8 @@ export function AllocationChart({ projectedSavings, view }: AllocationChartProps
         animate="visible"
         className={styles.chart}
         initial={reducedMotion ? false : "hidden"}
-        key={view.scope}
-        role="img"
+        key={`${view.level}-${view.parentId ?? "root"}`}
+        role="group"
         variants={{
           hidden: {},
           visible: {
@@ -51,10 +52,22 @@ export function AllocationChart({ projectedSavings, view }: AllocationChartProps
           return (
             <div className={styles.barColumn} key={row.id}>
               <div className={styles.barTrack}>
-                <motion.div
+                <motion.button
+                  aria-label={
+                    row.nextLevelId
+                      ? `Drill into ${row.label}`
+                      : `${row.label}: ${formatCurrency(row.total)}`
+                  }
                   className={styles.bar}
+                  disabled={!row.nextLevelId}
+                  onClick={() => {
+                    if (row.nextLevelId) {
+                      onRowSelect(row);
+                    }
+                  }}
                   style={{ "--bar-size": `${barSize}%`, blockSize: "var(--bar-size)" } as CSSProperties}
                   title={`${row.label}: ${formatCurrency(row.total)}`}
+                  type="button"
                   variants={{
                     hidden: { opacity: 0, scaleY: 0.34, y: 18 },
                     visible: {
