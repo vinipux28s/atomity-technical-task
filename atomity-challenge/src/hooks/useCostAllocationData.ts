@@ -14,7 +14,7 @@ import type {
 
 const COST_SOURCE_URL =
   "https://dummyjson.com/products?limit=100&select=id,title,category,price,stock,weight,discountPercentage,rating,brand";
-const RESOURCE_ORDER: ResourceKey[] = ["cpu", "ram", "storage"];
+const RESOURCE_ORDER: ResourceKey[] = ["price", "weight", "stock"];
 const MAX_VISIBLE_CATEGORIES = 5;
 const MAX_VISIBLE_PRODUCTS = 6;
 
@@ -47,17 +47,17 @@ function roundCurrency(value: number) {
 
 function productBreakdown(product: DummyJsonProduct): ResourceBreakdown {
   return {
-    cpu: roundCurrency(product.price),
-    ram: product.weight,
-    storage: product.stock,
+    price: roundCurrency(product.price),
+    weight: product.weight,
+    stock: product.stock,
   };
 }
 
 function emptyBreakdown(): ResourceBreakdown {
   return {
-    cpu: 0,
-    ram: 0,
-    storage: 0,
+    price: 0,
+    weight: 0,
+    stock: 0,
   };
 }
 
@@ -128,18 +128,18 @@ function metricRows(product: DummyJsonProduct): AllocationRow[] {
   }> = [
     {
       detail: `Mapped from product price: $${product.price}`,
-      key: "cpu",
-      label: "CPU cost",
+      key: "price",
+      label: "Price value",
     },
     {
       detail: `Mapped from product weight: ${product.weight}`,
-      key: "ram",
-      label: "RAM cost",
+      key: "weight",
+      label: "Weight",
     },
     {
       detail: `Mapped from product stock: ${product.stock}`,
-      key: "storage",
-      label: "Storage cost",
+      key: "stock",
+      label: "Stock count",
     },
   ];
 

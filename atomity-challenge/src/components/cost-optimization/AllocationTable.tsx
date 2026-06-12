@@ -1,13 +1,13 @@
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import type { KeyboardEvent } from "react";
-import { formatCurrency, formatPercent } from "@/lib/formatters";
+import { formatCurrency, formatNumber, formatPercent } from "@/lib/formatters";
 import type { AllocationRow, AllocationView, ResourceKey } from "@/types/costAllocation";
 import styles from "./CostOptimizationSection.module.css";
 
-const RESOURCE_COLUMNS: { key: ResourceKey; label: string }[] = [
-  { key: "cpu", label: "CPU" },
-  { key: "ram", label: "RAM" },
-  { key: "storage", label: "Storage" },
+const RESOURCE_COLUMNS: { key: ResourceKey; label: string; isCurrency: boolean }[] = [
+  { key: "price", label: "Price", isCurrency: true },
+  { key: "weight", label: "Weight", isCurrency: false },
+  { key: "stock", label: "Stock", isCurrency: false },
 ];
 
 type AllocationTableProps = {
@@ -35,8 +35,14 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
             <th scope="col">Total</th>
           </tr>
         </thead>
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.tbody key={`${view.level}-${view.parentId ?? "root"}`} layout>
+        <AnimatePresence initial={false} mode="wait">
+          <motion.tbody 
+            key={`${view.level}-${view.parentId ?? "root"}`} 
+            layout
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
             {view.rows.map((row, index) => {
               const isActive = activeRowId === row.id;
               const isDrillable = Boolean(row.nextLevelId);
@@ -46,9 +52,12 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
                   className={styles.dataRow}
                   data-drillable={isDrillable}
                   data-highlighted={isActive}
+                  exit={{ opacity: 0 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
                   key={row.id}
                   layout
-                  layoutId={`allocation-table-row-${index}`}
+                  layoutId={`allocation-table-row-${row.id}`}
                   onBlur={() => onHighlightChange(null)}
                   onClick={() => {
                     if (isDrillable) {
@@ -63,17 +72,21 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
                   tabIndex={isDrillable ? 0 : undefined}
                 >
                   <td>
-                    <motion.span className={styles.rowTitle} layout layoutId={`allocation-table-title-${index}`}>
+                    <motion.span className={styles.rowTitle} layout layoutId={`allocation-table-title-${row.id}`}>
                       {row.label}
                       <span className={styles.rowDetail}>{row.detail}</span>
                     </motion.span>
                   </td>
                   {RESOURCE_COLUMNS.map((resource) => (
-                    <td key={resource.key}>{formatCurrency(row.breakdown[resource.key])}</td>
+                    <td key={resource.key}>
+                      {resource.isCurrency
+                        ? formatCurrency(row.breakdown[resource.key])
+                        : formatNumber(row.breakdown[resource.key])}
+                    </td>
                   ))}
                   <td>{formatPercent(row.efficiency)}</td>
                   <td className={styles.tableTotal}>
-                    <motion.span layout layoutId={`allocation-table-total-${index}`}>
+                    <motion.span layout layoutId={`allocation-table-total-${row.id}`}>
                       {formatCurrency(row.total)}
                     </motion.span>
                   </td>
@@ -97,7 +110,10 @@ export function AllocationTable({ activeRowId, onHighlightChange, onRowSelect, v
             <div className={styles.mobileBreakdown}>
               {RESOURCE_COLUMNS.map((resource) => (
                 <span key={resource.key}>
-                  {resource.label}: {formatCurrency(row.breakdown[resource.key], true)}
+                  {resource.label}:{" "}
+                  {resource.isCurrency
+                    ? formatCurrency(row.breakdown[resource.key], true)
+                    : formatNumber(row.breakdown[resource.key])}
                 </span>
               ))}
               <span>Signal: {formatPercent(row.efficiency)}</span>

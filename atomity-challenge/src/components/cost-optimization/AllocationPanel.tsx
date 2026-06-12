@@ -129,7 +129,7 @@ export function AllocationPanel({
         />
         <p className={styles.drillLabel} aria-live="polite">
           Showing {view.rows.length} {view.label.toLowerCase()} with {formatCurrency(activeTotal)} total
-          cost. {nextHint}
+          value. {nextHint}
         </p>
       </motion.div>
     </div>

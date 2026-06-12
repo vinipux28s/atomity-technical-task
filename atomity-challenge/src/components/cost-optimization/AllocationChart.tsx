@@ -39,10 +39,11 @@ export function AllocationChart({
         </p>
       </div>
       <LayoutGroup id="allocation-chart">
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             aria-label={chartLabel}
             animate="visible"
+            exit={{ opacity: 0 }}
             className={styles.chart}
             initial={reducedMotion ? false : "hidden"}
             key={`${view.level}-${view.parentId ?? "root"}`}
@@ -65,9 +66,12 @@ export function AllocationChart({
                 <motion.div
                   className={styles.barColumn}
                   data-highlighted={isActive}
+                  exit={{ opacity: 0 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
                   key={row.id}
                   layout
-                  layoutId={`allocation-bar-column-${index}`}
+                  layoutId={`allocation-bar-column-${row.id}`}
                 >
                   <div className={styles.barTrack}>
                     <motion.div
@@ -78,7 +82,7 @@ export function AllocationChart({
                       className={styles.barMeter}
                       data-highlighted={isActive}
                       layout
-                      layoutId={`allocation-bar-meter-${index}`}
+                      layoutId={`allocation-bar-meter-${row.id}`}
                       role="progressbar"
                     >
                       <motion.button
@@ -91,7 +95,7 @@ export function AllocationChart({
                         data-highlighted={isActive}
                         disabled={!row.nextLevelId}
                         layout
-                        layoutId={`allocation-bar-fill-${index}`}
+                        layoutId={`allocation-bar-fill-${row.id}`}
                         onBlur={() => onHighlightChange(null)}
                         onClick={() => {
                           if (row.nextLevelId) {
@@ -120,10 +124,10 @@ export function AllocationChart({
                       />
                     </motion.div>
                   </div>
-                  <motion.span className={styles.barValue} layout layoutId={`allocation-bar-value-${index}`}>
+                  <motion.span className={styles.barValue} layout layoutId={`allocation-bar-value-${row.id}`}>
                     {formatCurrency(row.total, true)}
                   </motion.span>
-                  <motion.span className={styles.barLabel} layout layoutId={`allocation-bar-label-${index}`}>
+                  <motion.span className={styles.barLabel} layout layoutId={`allocation-bar-label-${row.id}`}>
                     {row.label}
                   </motion.span>
                 </motion.div>

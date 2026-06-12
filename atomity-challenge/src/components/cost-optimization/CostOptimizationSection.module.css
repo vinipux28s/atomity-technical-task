@@ -60,13 +60,11 @@
 }
 
 .title {
-  max-inline-size: 12ch;
   color: var(--color-text-primary);
   font-size: clamp(3rem, 8vw, 6.8rem);
   font-weight: 780;
   letter-spacing: 0;
   line-height: 0.93;
-  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
