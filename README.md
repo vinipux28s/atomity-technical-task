@@ -4,7 +4,7 @@ Animated single-section submission for Atomity's frontend engineering challenge.
 
 ## Submission
 
-- GitHub repository: https://github.com/vinipux28/atomity-technical-task
+- GitLab repository: https://gitlab.com/vinipux28/atomity-technical-task
 - Live demo: https://atomity-technical-task.vercel.app/
 
 ## What I Built
